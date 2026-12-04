@@ -4,13 +4,23 @@ on:
   # Manual only: Actions tab -> "Pipeline run" -> Run workflow.
   workflow_dispatch:
     inputs:
+      mode:
+        description: "Apa yang mau dijalankan? (lihat docs/PANDUAN_UJI_PIPELINE.md)"
+        type: choice
+        default: tambah-hari
+        options:
+          - tambah-hari
+          - sampai-tanggal
+          - mulai-ulang
+          - uji-saja
       days:
-        description: Days of invoices to add in this run
-        default: "7"
-      restart:
-        description: Start a new replay cycle from the first year
-        type: boolean
-        default: false
+        description: "Untuk tambah-hari: berapa hari data yang ditambah (1-400)"
+        type: number
+        default: 7
+      until:
+        description: "Untuk sampai-tanggal: tanggal akhir, format YYYY-MM-DD (2010-12-10 s.d. 2011-12-09)"
+        type: string
+        default: "2011-06-30"
 
 permissions:
   contents: write
@@ -51,19 +61,12 @@ jobs:
           key: warehouse-${{ github.run_id }}
           restore-keys: warehouse-
 
-      - name: Optional restart
-        if: ${{ inputs.restart }}
-        run: |
-          python - <<'PY'
-          import json, pathlib
-          p = pathlib.Path("state/replay_state.json")
-          s = json.loads(p.read_text()) if p.exists() else {"cycle": 0, "batches": []}
-          p.write_text(json.dumps({"cycle": s.get("cycle", 1) + 1, "batches": []}, indent=2) + "\n")
-          PY
-          rm -f warehouse/retail.duckdb
-
       - name: Run pipeline (ingest -> dbt build + tests -> models -> export)
-        run: python -m pipeline.run --days "${{ inputs.days || '7' }}" --restart-when-done
+        run: python -m pipeline.manual_run --mode "$MODE" --days "$DAYS" --until "$UNTIL"
+        env:
+          MODE: ${{ inputs.mode }}
+          DAYS: ${{ inputs.days }}
+          UNTIL: ${{ inputs.until }}
 
       - name: Generate dbt docs (static, with lineage)
         run: |

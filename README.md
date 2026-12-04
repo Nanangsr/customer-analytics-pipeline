@@ -112,11 +112,11 @@ python -m pytest                            # unit + warehouse checks
 streamlit run app/streamlit_app.py
 ```
 
-Other modes: `python -m pipeline.run` (add the next 7 days), `--days 1`, `--no-advance` (rebuild only), `--restart-when-done` (start a new replay cycle once the last day is reached).
+Same modes as the GitHub button: `python -m pipeline.manual_run --mode tambah-hari --days 30`, `--mode sampai-tanggal --until 2011-06-30`, `--mode mulai-ulang`, `--mode uji-saja`.
 
 ### Automation (GitHub Actions)
 
-- `.github/workflows/pipeline.yml` runs on demand: Actions tab → **Pipeline run** → **Run workflow** (you can choose how many days to add). There is no schedule on purpose; the same workflow can be scheduled by adding a `schedule:` trigger. Each run restores the DuckDB file from the Actions cache, adds one batch, runs `dbt source freshness`, `dbt build` with all tests, scores customers, commits `state/` and `app/data/`, and publishes the dbt docs to GitHub Pages. If the cache is gone, the run rebuilds from the replay state. When the replay reaches 2011-12-09 it starts a new cycle, so the demo keeps running.
+- `.github/workflows/pipeline.yml` runs on demand: Actions tab → **Pipeline run** → **Run workflow**, with four modes: add N days, replay up to a date, restart, or test only. Step-by-step guide (Indonesian): [docs/PANDUAN_UJI_PIPELINE.md](docs/PANDUAN_UJI_PIPELINE.md). There is no schedule on purpose; the same workflow can be scheduled by adding a `schedule:` trigger. Each run restores the DuckDB file from the Actions cache, adds one batch, runs `dbt source freshness`, `dbt build` with all tests, scores customers, commits `state/` and `app/data/`, and publishes the dbt docs to GitHub Pages. If the cache is gone, the run rebuilds from the replay state. When the replay reaches 2011-12-09 it starts a new cycle, so the demo keeps running.
 - `.github/workflows/ci.yml` runs on pull requests: build, SQLFluff lint, pytest.
 
 ### Cost: Rp0
@@ -174,4 +174,4 @@ Data bersifat historis; batch baru berarti replay tanggal faktur berikutnya. Dat
 
 ### Menjalankan
 
-Lihat bagian [Run it](#run-it). Untuk setelan pertama setelah push (Pages, izin Actions, Streamlit), lihat [One-time setup](#one-time-setup-after-pushing). Biaya Rp0 selama repo publik.
+Panduan langkah demi langkah untuk menjalankan dan menguji pipeline, termasuk mengatur rentang tanggal: [docs/PANDUAN_UJI_PIPELINE.md](docs/PANDUAN_UJI_PIPELINE.md). Perintah lokal ada di bagian [Run it](#run-it). Untuk setelan pertama setelah push (Pages, izin Actions, Streamlit), lihat [One-time setup](#one-time-setup-after-pushing). Biaya Rp0 selama repo publik.
