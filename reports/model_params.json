@@ -1,0 +1,16 @@
+{
+  "as_of_date": "2011-12-09",
+  "customers": 5852,
+  "transaction_params": {
+    "alpha": 68.076984,
+    "beta": 32.716019,
+    "r": 0.72823,
+    "s": 0.05168
+  },
+  "spend_params": {
+    "p": 5.689761,
+    "q": 2.363639,
+    "v": 102.005317
+  },
+  "horizon_days": 180
+}
