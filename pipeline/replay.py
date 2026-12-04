@@ -1,4 +1,4 @@
-"""Step 2: replay historical invoices as if they arrived in daily batches.
+"""Step 2: replay historical invoices as if they arrived in batches over time.
 
 state/replay_state.json records every batch (date range and load time). The landing zone is
 rebuilt from that state on every run, so it is deterministic and idempotent; only the newest

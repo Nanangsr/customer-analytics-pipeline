@@ -76,8 +76,8 @@ def main(argv: list[str] | None = None) -> None:
         C.WAREHOUSE.unlink(missing_ok=True)
         replay.save_state({"cycle": cycle, "batches": []})
     if a.until:
-        # Local backfill: load one batch at a time and build after each, exactly as the
-        # scheduled runs would, so incremental models and the SCD2 snapshot see every step.
+        # Local backfill: load one batch at a time and build after each, exactly as
+        # separate pipeline runs would, so incremental models and the SCD2 snapshot see every step.
         dbt("seed")
         while (replay.cutoff(replay.load_state()) or "") < a.until:
             n = len(replay.load_state()["batches"])

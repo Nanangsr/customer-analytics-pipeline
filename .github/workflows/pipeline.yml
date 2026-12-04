@@ -1,8 +1,7 @@
-name: Daily pipeline
+name: Pipeline run
 
 on:
-  schedule:
-    - cron: "15 23 * * *"   # 23:15 UTC = 06:15 WIB
+  # Manual only: Actions tab -> "Pipeline run" -> Run workflow.
   workflow_dispatch:
     inputs:
       days:
@@ -19,7 +18,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: daily-pipeline
+  group: pipeline-run
   cancel-in-progress: false
 
 jobs:

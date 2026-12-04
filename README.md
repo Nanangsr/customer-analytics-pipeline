@@ -15,10 +15,10 @@
 A retail team wants to know **which customers deserve the retention budget**. This repository answers that with a small but complete data platform:
 
 1. **Ingest.** The public [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) file (1,067,371 invoice lines, Dec 2009 to Dec 2011) is downloaded from UCI and verified by sha256 and row count.
-2. **Replay.** The history is fed in as if it arrived over time: the first batch holds the first year, then every scheduled run adds the next 7 days.
+2. **Replay.** The history is fed in as if it arrived over time: the first batch holds the first year, then every pipeline run adds the next 7 days.
 3. **Model in SQL with dbt on DuckDB.** Staging, intermediate and mart layers, an incremental fact table, an SCD2 snapshot, enforced model contracts, 64 data tests and 3 unit tests.
 4. **Score customers.** Pareto/NBD (how often and whether they keep buying) and Gamma-Gamma (how much) give a 6-month value and a chance of buying again. Survival analysis shows how fast customers churn.
-5. **Serve.** A Streamlit dashboard and a dbt documentation site with lineage, both refreshed by the daily GitHub Actions run.
+5. **Serve.** A Streamlit dashboard and a dbt documentation site with lineage, both refreshed by each GitHub Actions pipeline run.
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ flowchart LR
 
 | | One-off notebook | This pipeline |
 | --- | --- | --- |
-| New data | Re-run everything by hand | Scheduled run adds a batch; `fct_order_lines` is incremental |
+| New data | Re-run everything by hand | One click adds a batch; `fct_order_lines` is incremental |
 | Bad data | Noticed late, if at all | dbt tests stop the run before scores or dashboard change |
 | Definitions | Hidden in cells | SQL models with descriptions, contracts and a lineage graph |
 | History | Overwritten | SCD2 snapshot keeps each customer's country history |
@@ -96,7 +96,7 @@ The median predicted value is £291. The thresholds are a starting point for a t
 
 ### Limitations
 
-- The data is historical (2009–2011). "Daily" means replaying invoice dates, not live data.
+- The data is historical (2009–2011). A "new batch" means replaying the next invoice dates, not live data.
 - The data starts in Dec 2009, so customers who first appear then may be older customers (left truncation). Their cohort and survival numbers look better than a true new-customer cohort.
 - About 23% of lines have no customer id (guest checkouts). They count in revenue totals but not in customer models.
 - Online Retail II is a UK gift wholesaler with many business buyers; the results describe this shop, not retail in general.
@@ -116,14 +116,14 @@ Other modes: `python -m pipeline.run` (add the next 7 days), `--days 1`, `--no-a
 
 ### Automation (GitHub Actions)
 
-- `.github/workflows/daily.yml` runs every day at 06:15 WIB (and on demand). It restores the DuckDB file from the Actions cache, adds one batch, runs `dbt source freshness`, `dbt build` with all tests, scores customers, commits `state/` and `app/data/`, and publishes the dbt docs to GitHub Pages. If the cache is gone, the run rebuilds from the replay state. When the replay reaches 2011-12-09 it starts a new cycle, so the demo keeps running.
+- `.github/workflows/pipeline.yml` runs on demand: Actions tab → **Pipeline run** → **Run workflow** (you can choose how many days to add). There is no schedule on purpose; the same workflow can be scheduled by adding a `schedule:` trigger. Each run restores the DuckDB file from the Actions cache, adds one batch, runs `dbt source freshness`, `dbt build` with all tests, scores customers, commits `state/` and `app/data/`, and publishes the dbt docs to GitHub Pages. If the cache is gone, the run rebuilds from the replay state. When the replay reaches 2011-12-09 it starts a new cycle, so the demo keeps running.
 - `.github/workflows/ci.yml` runs on pull requests: build, SQLFluff lint, pytest.
 
 ### Cost: Rp0
 
 - GitHub Actions on standard runners is free for public repositories. Keep this repository public.
 - GitHub Pages and Streamlit Community Cloud are free for public repositories. No database server, no API keys, no credit card.
-- GitHub disables scheduled workflows in a public repository after 60 days without activity. The daily data commit counts as activity; if the schedule is ever disabled, re-enable it in the Actions tab.
+- Runs are manual, so nothing runs (or costs anything) unless you click **Run workflow**.
 
 ### One-time setup after pushing
 
@@ -138,7 +138,7 @@ pipeline/            download, replay, run (orchestrator), scoring, survival, va
 dbt/                 dbt project: models/{staging,intermediate,marts}, snapshots, seeds, tests, macros
 app/                 Streamlit dashboard + the small data files it reads
 reports/             results JSON + figures from the full backfill
-state/               replay progress (committed by the daily run)
+state/               replay progress (committed by each pipeline run)
 tests/               pytest: replay logic, SQL vs library CLV inputs, bad-batch failure
 ```
 
@@ -155,10 +155,10 @@ Data: *Online Retail II*, UCI Machine Learning Repository, dataset 502 (https://
 Proyek ini menjawab pertanyaan tim ritel: **pelanggan mana yang paling layak mendapat anggaran retensi?** Jawabannya dibangun sebagai pipeline data kecil yang lengkap:
 
 1. **Ingest:** file Online Retail II (1.067.371 baris faktur, Des 2009–Des 2011) diunduh dari UCI lalu dicek sha256 dan jumlah barisnya.
-2. **Replay:** data historis dimasukkan bertahap. Batch pertama berisi tahun pertama, lalu setiap run terjadwal menambah 7 hari berikutnya.
+2. **Replay:** data historis dimasukkan bertahap. Batch pertama berisi tahun pertama, lalu setiap run pipeline menambah 7 hari berikutnya.
 3. **Pemodelan SQL dengan dbt di DuckDB:** lapisan staging, intermediate, dan mart; tabel fakta inkremental; snapshot SCD2; kontrak model; 64 tes data dan 3 unit test.
 4. **Skor pelanggan:** Pareto/NBD + Gamma-Gamma untuk nilai 6 bulan dan peluang membeli lagi; analisis survival untuk kecepatan churn.
-5. **Penyajian:** dashboard Streamlit dan situs dokumentasi dbt dengan lineage, diperbarui otomatis oleh GitHub Actions setiap hari.
+5. **Penyajian:** dashboard Streamlit dan situs dokumentasi dbt dengan lineage, diperbarui oleh setiap run GitHub Actions. Run dijalankan manual dari tab Actions → **Pipeline run** → **Run workflow**.
 
 ### Hasil utama (replay selesai, cutoff 9 Des 2011)
 
@@ -170,7 +170,7 @@ Proyek ini menjawab pertanyaan tim ritel: **pelanggan mana yang paling layak men
 
 ### Keterbatasan
 
-Data bersifat historis dan "harian" berarti replay per tanggal faktur. Data dimulai Des 2009 sehingga sebagian pelanggan sebenarnya sudah lama (left truncation). Sekitar 23% baris tanpa ID pelanggan. Model nilai belum memasukkan musim dan retur. Ambang matriks aksi bersifat ilustratif.
+Data bersifat historis; batch baru berarti replay tanggal faktur berikutnya. Data dimulai Des 2009 sehingga sebagian pelanggan sebenarnya sudah lama (left truncation). Sekitar 23% baris tanpa ID pelanggan. Model nilai belum memasukkan musim dan retur. Ambang matriks aksi bersifat ilustratif.
 
 ### Menjalankan
 

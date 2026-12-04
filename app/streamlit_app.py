@@ -1,6 +1,6 @@
 """Customer Retention Radar (Streamlit).
 
-Reads only the small files in app/data/, which the daily GitHub Actions run refreshes and
+Reads only the small files in app/data/, which each GitHub Actions pipeline run refreshes and
 commits. No database or secrets are needed, so it runs free on Streamlit Community Cloud.
 """
 from __future__ import annotations
@@ -42,7 +42,7 @@ HERO = (
     ".hero .t{font-size:30px;font-weight:700;line-height:1.2}.hero .s{color:#555;max-width:760px}</style>"
     '<div class="hero"><div class="k">Customer analytics pipeline · dbt + DuckDB + GitHub Actions</div>'
     '<div class="t">Which customers should the retention budget go to?</div>'
-    '<div class="s">Online Retail II transactions are replayed in daily batches, modelled in SQL with dbt, '
+    '<div class="s">Online Retail II transactions are replayed in batches, modelled in SQL with dbt, '
     "tested on every run, then scored with Pareto/NBD + Gamma-Gamma (value) and survival analysis (churn).</div></div>"
 )
 st.markdown(HERO, unsafe_allow_html=True)
