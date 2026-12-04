@@ -1,0 +1,108 @@
+name: Daily pipeline
+
+on:
+  schedule:
+    - cron: "15 23 * * *"   # 23:15 UTC = 06:15 WIB
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Days of invoices to add in this run
+        default: "7"
+      restart:
+        description: Start a new replay cycle from the first year
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Restore raw data (verified UCI download)
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: raw-${{ hashFiles('pipeline/config.py') }}
+
+      # The DuckDB file carries incremental tables and the SCD2 snapshot between runs.
+      # If the cache is gone, the pipeline rebuilds everything from the replay state.
+      - name: Restore warehouse
+        uses: actions/cache@v4
+        with:
+          path: warehouse
+          key: warehouse-${{ github.run_id }}
+          restore-keys: warehouse-
+
+      - name: Optional restart
+        if: ${{ inputs.restart }}
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("state/replay_state.json")
+          s = json.loads(p.read_text()) if p.exists() else {"cycle": 0, "batches": []}
+          p.write_text(json.dumps({"cycle": s.get("cycle", 1) + 1, "batches": []}, indent=2) + "\n")
+          PY
+          rm -f warehouse/retail.duckdb
+
+      - name: Run pipeline (ingest -> dbt build + tests -> models -> export)
+        run: python -m pipeline.run --days "${{ inputs.days || '7' }}" --restart-when-done
+
+      - name: Generate dbt docs (static, with lineage)
+        run: |
+          cd dbt
+          dbt docs generate --static
+          mkdir -p ../site && cp target/static_index.html ../site/index.html
+        env:
+          DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+          DUCKDB_PATH: ${{ github.workspace }}/warehouse/retail.duckdb
+          LANDING_GLOB: ${{ github.workspace }}/data/landing/*/invoice_lines.parquet
+
+      - name: Keep run reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-${{ github.run_number }}
+          path: |
+            reports/
+            app/data/pipeline_status.json
+          retention-days: 14
+
+      - name: Commit replay state and dashboard data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/replay_state.json app/data
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            cutoff=$(python -c "import json;print(json.load(open('state/replay_state.json'))['batches'][-1]['end'])")
+            git commit -m "data: replay up to ${cutoff}"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v6
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true   # Pages must be enabled once in the repo settings (see README)

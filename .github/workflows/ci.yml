@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Restore raw data (verified UCI download)
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: raw-${{ hashFiles('pipeline/config.py') }}
+
+      - name: Build from the committed replay state (no new batch, no commit)
+        run: python -m pipeline.run --no-advance --skip-validation
+
+      - name: Lint SQL
+        run: sqlfluff lint dbt/models dbt/tests
+        env:
+          DUCKDB_PATH: ${{ github.workspace }}/warehouse/retail.duckdb
+          LANDING_GLOB: ${{ github.workspace }}/data/landing/*/invoice_lines.parquet
+
+      - name: Python tests (unit + warehouse integration)
+        run: python -m pytest
