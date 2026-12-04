@@ -37,7 +37,7 @@ def km_table(df: pd.DataFrame, group_col: str) -> tuple[pd.DataFrame, dict]:
 
 def main() -> dict:
     con = duckdb.connect(str(C.WAREHOUSE), read_only=True)
-    df = con.execute("select * from marts.mart_survival_input").df()
+    df = con.execute("select * from marts.mart_survival_input order by customer_id").df()
     con.close()
     df["churned"] = df["churned"].astype(int)
     df["first_order_value_tier"] = pd.qcut(
@@ -70,7 +70,7 @@ def main() -> dict:
     # A first pass showed acquired_in_q4 breaks proportional hazards (Schoenfeld p < 0.001),
     # so the model is stratified by it: each stratum gets its own baseline hazard.
     unstratified = CoxPHFitter().fit(x, "duration_days", "churned")
-    ph_first = proportional_hazard_test(unstratified, x, time_transform="rank")
+    ph_first = proportional_hazard_test(unstratified, x, time_transform="km")
     report["cox_unstratified_schoenfeld_p_values"] = {
         k[0] if isinstance(k, tuple) else k: float(v) for k, v in ph_first.summary["p"].items()}
     cph = CoxPHFitter().fit(x, "duration_days", "churned", strata=["acquired_in_q4"])
@@ -83,7 +83,7 @@ def main() -> dict:
             for k in s.index
         },
     }
-    ph = proportional_hazard_test(cph, x, time_transform="rank")
+    ph = proportional_hazard_test(cph, x, time_transform="km")
     report["cox"]["schoenfeld_p_values"] = {k[0] if isinstance(k, tuple) else k: float(v)
                                             for k, v in ph.summary["p"].items()}
 

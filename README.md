@@ -90,9 +90,9 @@ The median predicted value is £291. The thresholds are a starting point for a t
 ![Kaplan-Meier](reports/figures/km_by_first_order_value.png)
 
 - 2,564 of 5,852 customers churned under this rule; 3,288 are censored (still active at the cutoff). Overall median time to churn: 553 days; 62% are still active one year after their first purchase.
-- Customers whose first order is larger stay longer: median 354 days for the lowest quartile, 553 and 604 days for the middle quartiles, not reached for the top quartile (log-rank χ² = 177, p < 0.001).
+- Customers whose first order is larger stay longer: median 354 days for the lowest quartile, 553 and 604 days for the middle quartiles, not reached for the top quartile (log-rank χ² = 179, p < 0.001).
 - UK vs non-UK customers do not differ (log-rank p = 0.55).
-- Cox model, stratified by "acquired in Q4" because that variable broke proportional hazards (Schoenfeld p < 0.001): each log-unit of first-order value lowers the churn hazard by about 22% (HR 0.78, 95% CI 0.74–0.82). Concordance is only 0.59, so first-order facts explain little of who churns. With ~5,800 customers the Schoenfeld test still flags small departures for two covariates (p = 0.016 and < 0.001), so read the hazard ratios as average effects over follow-up.
+- Cox model, stratified by "acquired in Q4" because that variable broke proportional hazards (Schoenfeld test, KM time transform, p < 0.001). In the stratified model no covariate fails the test (p = 0.09 to 0.92). Each log-unit of first-order value lowers the churn hazard by about 22% (HR 0.78, 95% CI 0.74–0.82); number of products and UK vs non-UK are not significant. Concordance is only 0.59, so first-order facts explain little of who churns.
 
 ### Limitations
 

@@ -6,8 +6,8 @@
   "overall_median_days": 553.0,
   "overall_survival_at_365": 0.6192078078224008,
   "logrank_first_order_value_tier": {
-    "chi2": 178.82367029080493,
-    "p_value": 1.5830495589920113e-38,
+    "chi2": 178.82367029080484,
+    "p_value": 1.5830495589920794e-38,
     "median_days": {
       "Q1 lowest": 354.0,
       "Q2": 553.0,
@@ -24,10 +24,10 @@
     }
   },
   "cox_unstratified_schoenfeld_p_values": {
-    "acquired_in_q4": 1.0823399411282022e-07,
-    "log_first_order_products": 0.07130406630528081,
-    "log_first_order_value": 0.6587277335146913,
-    "outside_uk": 0.6365321155729342
+    "acquired_in_q4": 1.555356895761325e-07,
+    "log_first_order_products": 0.07547898934962606,
+    "log_first_order_value": 0.9308986826010546,
+    "outside_uk": 0.2774564801788512
   },
   "cox": {
     "n": 5851,
@@ -37,28 +37,28 @@
     "concordance": 0.5906507972815244,
     "coefficients": {
       "log_first_order_value": {
-        "hazard_ratio": 0.7808312435176976,
-        "ci_low": 0.7413532502592673,
-        "ci_high": 0.8224114895836357,
-        "p_value": 9.102112915570004e-21
+        "hazard_ratio": 0.7808312435176975,
+        "ci_low": 0.7413532502592672,
+        "ci_high": 0.8224114895836356,
+        "p_value": 9.102112915568951e-21
       },
       "log_first_order_products": {
-        "hazard_ratio": 0.9614953950780847,
-        "ci_low": 0.9180702779571998,
-        "ci_high": 1.0069745388266027,
-        "p_value": 0.09587127308005898
+        "hazard_ratio": 0.961495395078085,
+        "ci_low": 0.9180702779572,
+        "ci_high": 1.006974538826603,
+        "p_value": 0.09587127308006138
       },
       "outside_uk": {
-        "hazard_ratio": 1.051388236413401,
-        "ci_low": 0.9084853703773417,
-        "ci_high": 1.2167694271283023,
-        "p_value": 0.5013854332988659
+        "hazard_ratio": 1.0513882364134,
+        "ci_low": 0.9084853703773408,
+        "ci_high": 1.2167694271283012,
+        "p_value": 0.5013854332988744
       }
     },
     "schoenfeld_p_values": {
-      "log_first_order_products": 5.159688204407552e-06,
-      "log_first_order_value": 0.016276861161439695,
-      "outside_uk": 0.6389827066947971
+      "log_first_order_products": 0.087176449218509,
+      "log_first_order_value": 0.9155460939119391,
+      "outside_uk": 0.27626991245239796
     }
   }
 }
