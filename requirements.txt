@@ -1,0 +1,16 @@
+# Full pipeline (ingest, dbt on DuckDB, models, reports, tests). Tested on Python 3.13.
+duckdb==2.0.1
+dbt-core==1.12.8
+dbt-duckdb==1.11.1
+sqlfluff==4.6.0
+sqlfluff-templater-dbt==4.6.0
+pandas==2.3.3
+pyarrow==26.0.1
+openpyxl==3.1.5
+pymc-marketing==1.5.0
+pymc==6.4.0
+lifelines==0.30.3
+scikit-learn==1.9.1
+scipy==1.18.1
+matplotlib==3.11.2
+pytest==9.2.0

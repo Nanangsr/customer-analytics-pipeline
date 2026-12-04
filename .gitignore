@@ -1,0 +1,14 @@
+# data that is downloaded or rebuilt by the pipeline
+data/
+warehouse/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+__pycache__/
+.venv/
+venv/
+.env
+.DS_Store
+.pytest_cache/
+dbt/.user.yml
