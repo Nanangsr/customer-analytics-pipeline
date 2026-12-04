@@ -2,6 +2,8 @@
 
 **dbt + DuckDB + GitHub Actions + Pareto/NBD + survival analysis · Rp0 / $0 to run**
 
+**Live dashboard:** https://customer-analytics-pipeline-nfebpcz5fghtpicdbnkyw7.streamlit.app/ · **dbt docs & lineage:** https://nanangsr.github.io/customer-analytics-pipeline/
+
 [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
 
 ![Retention priority dashboard](docs/images/01_retention_priority.png)
