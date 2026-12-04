@@ -1,0 +1,64 @@
+{
+  "customers": 5852,
+  "churned": 2564,
+  "censored": 3288,
+  "as_of_date": "2011-12-09",
+  "overall_median_days": 553.0,
+  "overall_survival_at_365": 0.6192078078224008,
+  "logrank_first_order_value_tier": {
+    "chi2": 178.82367029080484,
+    "p_value": 1.5830495589920794e-38,
+    "median_days": {
+      "Q1 lowest": 354.0,
+      "Q2": 553.0,
+      "Q3": 604.0,
+      "Q4 highest": null
+    }
+  },
+  "logrank_market": {
+    "chi2": 0.35669427132271286,
+    "p_value": 0.5503479092201427,
+    "median_days": {
+      "Outside UK": 589.0,
+      "United Kingdom": 550.0
+    }
+  },
+  "cox_unstratified_schoenfeld_p_values": {
+    "acquired_in_q4": 1.555356895761325e-07,
+    "log_first_order_products": 0.07547898934962606,
+    "log_first_order_value": 0.9308986826010546,
+    "outside_uk": 0.2774564801788512
+  },
+  "cox": {
+    "n": 5851,
+    "strata": [
+      "acquired_in_q4"
+    ],
+    "concordance": 0.5906507972815244,
+    "coefficients": {
+      "log_first_order_value": {
+        "hazard_ratio": 0.7808312435176975,
+        "ci_low": 0.7413532502592672,
+        "ci_high": 0.8224114895836356,
+        "p_value": 9.102112915568951e-21
+      },
+      "log_first_order_products": {
+        "hazard_ratio": 0.961495395078085,
+        "ci_low": 0.9180702779572,
+        "ci_high": 1.006974538826603,
+        "p_value": 0.09587127308006138
+      },
+      "outside_uk": {
+        "hazard_ratio": 1.0513882364134,
+        "ci_low": 0.9084853703773408,
+        "ci_high": 1.2167694271283012,
+        "p_value": 0.5013854332988744
+      }
+    },
+    "schoenfeld_p_values": {
+      "log_first_order_products": 0.087176449218509,
+      "log_first_order_value": 0.9155460939119391,
+      "outside_uk": 0.27626991245239796
+    }
+  }
+}

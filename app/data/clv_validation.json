@@ -1,0 +1,100 @@
+{
+  "calibration_end": "2011-06-09",
+  "holdout_end": "2011-12-09",
+  "holdout_days": 183,
+  "customers": 4944,
+  "share_bought_in_holdout": 0.5202265372168284,
+  "baseline_auc_recency": 0.7682640460635879,
+  "baseline_auc_frequency": 0.7607736153255057,
+  "brier_constant_rate": 0.2495908871922162,
+  "purchase_models": [
+    {
+      "model": "Baseline: own past rate",
+      "mae_purchases": 1.0895505788746853,
+      "rmse_purchases": 1.9333995599490683,
+      "predicted_total": 8132.90170469845,
+      "actual_total": 7753
+    },
+    {
+      "model": "BG/NBD",
+      "mae_purchases": 1.0415826697204462,
+      "rmse_purchases": 1.7771421404325831,
+      "predicted_total": 7654.670259057868,
+      "actual_total": 7753,
+      "auc_bought_again": 0.43881384753172703,
+      "auc_score_used": "P(alive)"
+    },
+    {
+      "model": "MBG/NBD",
+      "mae_purchases": 1.0448277765823801,
+      "rmse_purchases": 1.7855098912436849,
+      "predicted_total": 7689.02938788342,
+      "actual_total": 7753,
+      "auc_bought_again": 0.7348472753665759,
+      "auc_score_used": "P(alive)"
+    },
+    {
+      "model": "Pareto/NBD",
+      "mae_purchases": 1.0574678142237786,
+      "rmse_purchases": 1.7835343212383858,
+      "predicted_total": 8007.316264675489,
+      "actual_total": 7753,
+      "auc_bought_again": 0.8085713246035263,
+      "auc_score_used": "P(buy in holdout)",
+      "brier": 0.17814400921177512
+    }
+  ],
+  "value": {
+    "mae_revenue_model": 608.0433077918794,
+    "mae_revenue_baseline": 601.5320921419136,
+    "spearman_model": 0.6164951321077912,
+    "spearman_baseline": 0.5865055424003807,
+    "top10pct_revenue_share_model": 0.6109870692680894,
+    "top10pct_revenue_share_baseline": 0.6084043804327447,
+    "predicted_total_revenue": 3871010.628877726,
+    "actual_total_revenue": 4522859.99
+  },
+  "gamma_gamma_check_corr_frequency_monetary": 0.08113339889155267,
+  "calibration_deciles": [
+    {
+      "p": 0.1399,
+      "a": 0.1343
+    },
+    {
+      "p": 0.2139,
+      "a": 0.2363
+    },
+    {
+      "p": 0.2861,
+      "a": 0.2718
+    },
+    {
+      "p": 0.3845,
+      "a": 0.3475
+    },
+    {
+      "p": 0.4659,
+      "a": 0.4777
+    },
+    {
+      "p": 0.5566,
+      "a": 0.5243
+    },
+    {
+      "p": 0.6658,
+      "a": 0.6202
+    },
+    {
+      "p": 0.767,
+      "a": 0.749
+    },
+    {
+      "p": 0.88,
+      "a": 0.8765
+    },
+    {
+      "p": 0.9736,
+      "a": 0.9657
+    }
+  ]
+}
