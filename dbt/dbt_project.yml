@@ -1,0 +1,46 @@
+name: retail
+version: "1.0.0"
+config-version: 2
+profile: retail
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "logs"]
+
+vars:
+  # A customer counts as churned after this many days without a purchase.
+  # 150 days is close to the 90th percentile of the gap between two purchase days
+  # (147 days, see README), so 9 in 10 normal repeat gaps are shorter.
+  churn_inactivity_days: 150
+  # Prediction horizon for CLV, in days (about 6 months).
+  clv_horizon_days: 180
+
+models:
+  retail:
+    +persist_docs: {relation: true, columns: true}
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  retail:
+    +schema: reference
+
+snapshots:
+  retail:
+    +schema: snapshots
+
+data_tests:
+  +store_failures: false
+
+flags:
+  send_anonymous_usage_stats: false

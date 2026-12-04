@@ -1,0 +1,179 @@
+version: 2
+
+models:
+  - name: fct_order_lines
+    description: Valid product sales lines. Incremental by replay batch.
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: source_row, data_type: bigint, constraints: [{type: not_null}], data_tests: [unique, not_null]}
+      - {name: invoice_id, data_type: varchar, data_tests: [not_null]}
+      - {name: customer_id, data_type: integer, description: Null for guest checkouts.}
+      - {name: stock_code, data_type: varchar, data_tests: [not_null]}
+      - {name: description, data_type: varchar}
+      - {name: quantity, data_type: integer, data_tests: [positive_value]}
+      - {name: unit_price, data_type: "decimal(12,2)", data_tests: [positive_value]}
+      - {name: line_amount, data_type: "decimal(14,2)", data_tests: [positive_value]}
+      - {name: invoiced_at, data_type: timestamp, data_tests: [not_null]}
+      - {name: invoice_date, data_type: date, data_tests: [not_null]}
+      - {name: country, data_type: varchar, data_tests: [not_null]}
+      - {name: batch_id, data_type: integer, data_tests: [not_null]}
+      - {name: loaded_at, data_type: timestamp}
+
+  - name: fct_orders
+    description: One row per invoice.
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+      - name: revenue
+        data_tests: [positive_value]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+              config:
+                where: "customer_id is not null"
+
+  - name: fct_returns
+    description: Cancelled product lines from registered customers.
+    columns:
+      - name: source_row
+        data_tests: [unique, not_null]
+      - name: amount_returned
+        data_tests: [not_null]
+
+  - name: dim_customers
+    description: Current customer attributes from the SCD2 snapshot plus lifetime totals.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: country
+        data_tests: [not_null]
+      - name: n_country_versions
+        description: Number of SCD2 versions; above 1 means the customer changed country.
+        data_tests: [positive_value]
+
+  - name: mart_customer_purchase_days
+    description: One row per customer and purchase day.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [customer_id, purchase_date]
+
+  - name: mart_clv_input
+    description: Frequency / recency / T / monetary value per customer for BG/NBD and Gamma-Gamma.
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: customer_id, data_type: integer, constraints: [{type: not_null}], data_tests: [unique, not_null]}
+      - {name: as_of_date, data_type: date}
+      - {name: first_purchase_date, data_type: date}
+      - {name: last_purchase_date, data_type: date}
+      - {name: frequency, data_type: integer}
+      - {name: recency, data_type: integer}
+      - {name: t, data_type: integer}
+      - {name: monetary_value, data_type: double}
+
+  - name: mart_rfm
+    description: RFM scores and named segments.
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: customer_id, data_type: integer, constraints: [{type: not_null}], data_tests: [unique, not_null]}
+      - {name: as_of_date, data_type: date}
+      - {name: recency_days, data_type: integer}
+      - {name: frequency_orders, data_type: integer}
+      - {name: monetary_total, data_type: "decimal(14,2)"}
+      - {name: r_score, data_type: integer, data_tests: [{accepted_values: {arguments: {values: [1, 2, 3, 4, 5], quote: false}}}]}
+      - {name: f_score, data_type: integer}
+      - {name: m_score, data_type: integer}
+      - name: rfm_segment
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Champions, Loyal, New, Promising, Needs attention, At risk, About to sleep, Hibernating]
+
+  - name: mart_survival_input
+    description: Duration and churn event per customer for Kaplan-Meier and Cox models.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: duration_days
+        data_tests: [not_null]
+
+  - name: mart_cohort_retention
+    description: Monthly cohort retention table.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [cohort_month, months_since_first]
+
+  - name: mart_daily_sales
+    columns:
+      - name: sales_date
+        data_tests: [unique, not_null]
+
+  - name: mart_retention_priority
+    description: Value x risk quadrant and recommended action per customer.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: action
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Win back now, Keep and reward, Grow, Low priority]
+      - name: p_buy
+        description: Probability of at least one purchase in the next 180 days (Pareto/NBD).
+        data_tests: [not_null]
+
+unit_tests:
+  - name: rfm_segment_rules
+    description: The segment macro maps score combinations to the expected names.
+    model: mart_rfm
+    given:
+      - input: ref('fct_orders')
+        rows:
+          - {invoice_id: "1", customer_id: 1, invoice_date: 2011-12-01, revenue: 100}
+          - {invoice_id: "2", customer_id: 1, invoice_date: 2011-12-09, revenue: 100}
+          - {invoice_id: "3", customer_id: 2, invoice_date: 2010-01-01, revenue: 5}
+    expect:
+      rows:
+        - {customer_id: 1, recency_days: 0, frequency_orders: 2, r_score: 2, f_score: 2, m_score: 2, rfm_segment: About to sleep}
+        - {customer_id: 2, recency_days: 707, frequency_orders: 1, r_score: 1, f_score: 1, m_score: 1, rfm_segment: Hibernating}
+
+  - name: clv_input_follows_btyd_convention
+    description: Same-day invoices count once, the first purchase is not a repeat, monetary value averages repeat days only.
+    model: mart_clv_input
+    given:
+      - input: ref('mart_customer_purchase_days')
+        rows:
+          - {customer_id: 1, purchase_date: 2011-01-01, revenue: 50}
+          - {customer_id: 1, purchase_date: 2011-01-11, revenue: 20}
+          - {customer_id: 1, purchase_date: 2011-01-31, revenue: 40}
+          - {customer_id: 2, purchase_date: 2011-01-21, revenue: 99}
+    expect:
+      rows:
+        - {customer_id: 1, frequency: 2, recency: 30, t: 30, monetary_value: 30.0}
+        - {customer_id: 2, frequency: 0, recency: 0, t: 10, monetary_value: 0.0}
+
+  - name: survival_censoring
+    description: A customer inactive for at least the threshold is churned; otherwise censored at the cutoff.
+    model: mart_survival_input
+    overrides:
+      vars: {churn_inactivity_days: 150}
+    given:
+      - input: ref('fct_orders')
+        rows:
+          - {invoice_id: "1", customer_id: 1, invoiced_at: 2011-01-01 10:00:00, invoice_date: 2011-01-01, revenue: 10, units: 1, n_products: 1, country: United Kingdom}
+          - {invoice_id: "2", customer_id: 1, invoiced_at: 2011-02-01 10:00:00, invoice_date: 2011-02-01, revenue: 10, units: 1, n_products: 1, country: United Kingdom}
+          - {invoice_id: "3", customer_id: 2, invoiced_at: 2011-11-01 10:00:00, invoice_date: 2011-11-01, revenue: 30, units: 3, n_products: 2, country: France}
+          - {invoice_id: "4", customer_id: 3, invoiced_at: 2011-12-01 10:00:00, invoice_date: 2011-12-01, revenue: 5, units: 1, n_products: 1, country: France}
+    expect:
+      rows:
+        - {customer_id: 1, churned: true, duration_days: 181, days_since_last_purchase: 303, is_uk: true}
+        - {customer_id: 2, churned: false, duration_days: 30, days_since_last_purchase: 30, is_uk: false}
+        - {customer_id: 3, churned: false, duration_days: 0, days_since_last_purchase: 0, is_uk: false}

@@ -1,0 +1,36 @@
+version: 2
+
+sources:
+  - name: landing
+    description: Invoice lines replayed into the landing zone by `pipeline.replay`, one Parquet file per batch.
+    meta:
+      external_location: "read_parquet('{{ env_var('LANDING_GLOB', '../data/landing/*/invoice_lines.parquet') }}', union_by_name = true)"
+    tables:
+      - name: invoice_lines
+        description: Raw Online Retail II lines (UCI dataset 502, CC BY 4.0) plus batch metadata.
+        loaded_at_field: _loaded_at
+        config:
+          freshness:
+            warn_after: {count: 2, period: day}
+            error_after: {count: 8, period: day}
+        columns:
+          - name: source_row
+            data_tests: [unique, not_null]
+          - name: Invoice
+            data_tests: [not_null]
+          - name: InvoiceDate
+            data_tests: [not_null]
+          - name: _batch_id
+            data_tests: [not_null]
+
+  - name: analytics
+    description: Tables written by the Python modelling step (`pipeline.score_customers`).
+    schema: analytics
+    config:
+      tags: [needs_scores]
+    tables:
+      - name: customer_scores
+        description: Pareto/NBD + Gamma-Gamma outputs per customer at the replay cutoff.
+        columns:
+          - name: customer_id
+            data_tests: [unique, not_null]

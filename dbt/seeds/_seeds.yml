@@ -1,0 +1,12 @@
+version: 2
+seeds:
+  - name: non_product_stock_codes
+    description: Stock codes that are fees, postage, adjustments or tests, not products. Gift vouchers (`gift_%`) are excluded by pattern in staging.
+    columns:
+      - name: stock_code
+        data_tests: [unique, not_null]
+      - name: kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [shipping, manual, discount, samples, bad_debt, fee, test, voucher]

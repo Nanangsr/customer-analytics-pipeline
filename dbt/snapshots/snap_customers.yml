@@ -1,0 +1,8 @@
+snapshots:
+  - name: snap_customers
+    description: SCD type 2 history of each customer's country. A row closes when the customer starts buying from another country.
+    relation: ref('int_customer_latest_attributes')
+    config:
+      unique_key: customer_id
+      strategy: timestamp
+      updated_at: country_since

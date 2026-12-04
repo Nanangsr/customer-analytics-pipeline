@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_retail__invoice_lines
+    description: Typed invoice lines with flags for cancellations, accounting adjustments and non-product codes. Exact duplicate lines are removed.
+    columns:
+      - name: source_row
+        description: Row number in the original Excel file (both sheets stacked).
+        data_tests: [unique, not_null]
+      - name: invoice_id
+        data_tests: [not_null]
+      - name: invoice_date
+        data_tests: [not_null]
+      - name: country
+        data_tests: [not_null]
+      - name: is_cancellation
+        description: Invoice number starts with C (a cancellation or return).
+      - name: is_non_product
+        description: Postage, fees, adjustments, tests and vouchers.

@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: int_sales_lines
+    description: Valid product sales lines (registered and guest customers).
+    columns:
+      - name: source_row
+        data_tests: [unique, not_null]
+      - name: quantity
+        data_tests:
+          - positive_value
+      - name: line_amount
+        data_tests:
+          - positive_value
+  - name: int_customer_latest_attributes
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: country
+        data_tests: [not_null]

@@ -1,0 +1,26 @@
+[sqlfluff]
+dialect = duckdb
+templater = dbt
+max_line_length = 120
+# Leading-comma and capitalisation style are left to the author; layout and safety rules stay on.
+exclude_rules = LT05, ST06, AM04, CV03, RF04, ST05, RF02, RF03
+
+[sqlfluff:templater:dbt]
+project_dir = dbt
+profiles_dir = dbt
+
+[sqlfluff:indentation]
+tab_space_size = 4
+implicit_indents = allow
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:layout:type:alias_expression]
+# keep the column aliases aligned for readability
+spacing_before = align
+align_within = select_clause
+align_scope = bracketed

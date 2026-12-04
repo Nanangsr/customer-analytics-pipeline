@@ -1,0 +1,18 @@
+stock_code,kind,note
+POST,shipping,Postage
+DOT,shipping,Dotcom postage
+C2,shipping,Carriage
+C3,shipping,Carriage
+M,manual,Manual adjustment
+D,discount,Discount
+S,samples,Samples
+B,bad_debt,Adjust bad debt
+BANK CHARGES,fee,Bank charges
+AMAZONFEE,fee,Amazon fee
+CRUK,fee,CRUK commission
+ADJUST,manual,Adjustment
+ADJUST2,manual,Adjustment
+PADS,manual,Pads to match cushions (price 0.001)
+TEST001,test,Test product
+TEST002,test,Test product
+GIFT,voucher,Gift voucher
