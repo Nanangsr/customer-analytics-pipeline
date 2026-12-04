@@ -17,27 +17,27 @@
     },
     {
       "model": "BG/NBD",
-      "mae_purchases": 1.0415826697204462,
-      "rmse_purchases": 1.7771421404325831,
-      "predicted_total": 7654.670259057868,
+      "mae_purchases": 1.0415826697204162,
+      "rmse_purchases": 1.7771421404327474,
+      "predicted_total": 7654.670259055821,
       "actual_total": 7753,
       "auc_bought_again": 0.43881384753172703,
       "auc_score_used": "P(alive)"
     },
     {
       "model": "MBG/NBD",
-      "mae_purchases": 1.0448277765823801,
-      "rmse_purchases": 1.7855098912436849,
-      "predicted_total": 7689.02938788342,
+      "mae_purchases": 1.0448277765849956,
+      "rmse_purchases": 1.785509891248373,
+      "predicted_total": 7689.029387886694,
       "actual_total": 7753,
       "auc_bought_again": 0.7348472753665759,
       "auc_score_used": "P(alive)"
     },
     {
       "model": "Pareto/NBD",
-      "mae_purchases": 1.0574678142237786,
-      "rmse_purchases": 1.7835343212383858,
-      "predicted_total": 8007.316264675489,
+      "mae_purchases": 1.0574678142237783,
+      "rmse_purchases": 1.7835343212383827,
+      "predicted_total": 8007.31626467549,
       "actual_total": 7753,
       "auc_bought_again": 0.8085713246035263,
       "auc_score_used": "P(buy in holdout)",
@@ -45,16 +45,16 @@
     }
   ],
   "value": {
-    "mae_revenue_model": 608.0433077918794,
+    "mae_revenue_model": 608.0433077918806,
     "mae_revenue_baseline": 601.5320921419136,
     "spearman_model": 0.6164951321077912,
     "spearman_baseline": 0.5865055424003807,
     "top10pct_revenue_share_model": 0.6109870692680894,
     "top10pct_revenue_share_baseline": 0.6084043804327447,
-    "predicted_total_revenue": 3871010.628877726,
+    "predicted_total_revenue": 3871010.628877725,
     "actual_total_revenue": 4522859.99
   },
-  "gamma_gamma_check_corr_frequency_monetary": 0.08113339889155267,
+  "gamma_gamma_check_corr_frequency_monetary": 0.08113339889155265,
   "calibration_deciles": [
     {
       "p": 0.1399,

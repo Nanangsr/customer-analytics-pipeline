@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-04T10:19:39Z",
+  "exported_at": "2026-12-04T12:42:31Z",
   "replay_cycle": 1,
   "replay_cutoff": "2011-12-09",
   "batches_loaded": 54,
@@ -14,11 +14,11 @@
   "orders": 39516,
   "customers": 5852,
   "latest_invoice_date": "2011-12-09",
-  "customers_with_country_change": 11,
+  "customers_with_country_change": 0,
   "dbt": {
-    "seconds": 9.2,
-    "seed_success": 1,
+    "seconds": 10.5,
     "test_pass": 64,
+    "seed_success": 1,
     "model_success": 14,
     "snapshot_success": 1,
     "unit_test_pass": 3
