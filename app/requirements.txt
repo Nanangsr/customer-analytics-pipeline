@@ -1,0 +1,5 @@
+# Only what the Streamlit app needs (used by Streamlit Community Cloud).
+streamlit==1.68.0
+pandas==2.3.3
+pyarrow==26.0.1
+altair==6.3.0
